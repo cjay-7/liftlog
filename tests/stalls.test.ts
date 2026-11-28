@@ -46,4 +46,31 @@ describe("story 4 flag a stalled lift", () => {
     ];
     expect(isStalled(sessions, "squat")).toBe(false);
   });
+
+  it("does not count a deload session toward the window", () => {
+    const sessions: Session[] = [
+      squat("2026-12-01", 100, 5),
+      squat("2026-12-03", 105, 5),
+      squat("2026-12-05", 105, 5),
+      squat("2026-12-07", 105, 4),
+      { ...squat("2026-12-09", 70, 5), isDeload: true },
+    ];
+    // Only 2 normal sessions follow the best, so there is no stall yet.
+    expect(isStalled(sessions, "squat")).toBe(false);
+  });
+
+  it("ignores other lifts when judging one lift", () => {
+    const sessions: Session[] = [
+      squat("2026-12-01", 100, 5),
+      squat("2026-12-03", 100, 5),
+      squat("2026-12-05", 100, 5),
+      squat("2026-12-07", 100, 5),
+      {
+        date: "2026-12-08",
+        sets: [{ exercise: "bench", weightKg: 80, reps: 5 }],
+      },
+    ];
+    expect(isStalled(sessions, "squat")).toBe(true);
+    expect(isStalled(sessions, "bench")).toBe(false);
+  });
 });
