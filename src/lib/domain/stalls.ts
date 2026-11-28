@@ -31,7 +31,8 @@ export function isStalled(
   exercise: string,
   window: number = STALL_WINDOW,
 ): boolean {
-  const tops = [...sessions]
+  const tops = sessions
+    .filter((session) => !session.isDeload)
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((session) => topSetOf(session, exercise))
     .filter((top): top is SetEntry => top !== null);
