@@ -1,3 +1,4 @@
+import { topSetOf } from "./top-set";
 import type { Session } from "./types";
 
 export type ChartPoint = {
@@ -16,17 +17,9 @@ export function chartData(
 ): ChartPoint[] {
   const points: ChartPoint[] = [];
   for (const session of sessions) {
+    const top = topSetOf(session, exercise);
+    if (!top) continue;
     const sets = session.sets.filter((set) => set.exercise === exercise);
-    if (sets.length === 0) continue;
-    let top = sets[0]!;
-    for (const set of sets) {
-      if (
-        set.weightKg > top.weightKg ||
-        (set.weightKg === top.weightKg && set.reps > top.reps)
-      ) {
-        top = set;
-      }
-    }
     points.push({
       date: session.date,
       topWeightKg: top.weightKg,
