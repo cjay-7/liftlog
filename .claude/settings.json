@@ -4,12 +4,10 @@
     "allow": [
       "Bash(npm test)",
       "Bash(npm run typecheck)",
-      "Bash(npx vitest run:*)",
       "Bash(git status)",
       "Bash(git diff --stat)",
       "Bash(git log --oneline)",
-      "Bash(git add:*)",
-      "Bash(git commit:*)"
+      "Bash(npx vitest run)"
     ],
     "deny": [
       "Read(./.env)",
@@ -20,7 +18,14 @@
       "Bash(git log -p:*)",
       "Bash(git show:*)",
       "Bash(cat .env:*)",
-      "Bash(vercel:*)"
+      "Bash(vercel:*)",
+      "Bash(git commit -F:*)",
+      "Bash(git commit --file:*)",
+      "Bash(git commit -t:*)",
+      "Bash(git commit --template:*)",
+      "Bash(git add -f:*)",
+      "Bash(git add --force:*)",
+      "Bash(npx vitest:*--config:*)"
     ]
   }
 }
