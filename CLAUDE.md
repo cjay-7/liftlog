@@ -1,3 +1,7 @@
+# CLAUDE.md
+
+This file gives Claude Code guidance for this repository.
+
 @docs/architecture.md
 @docs/testing.md
 @docs/security.md
@@ -10,6 +14,18 @@ A training log for people who lift on a fixed split. Lifters log sets, see progr
 
 - `npm test` runs the unit tests.
 - `npm run typecheck` runs `tsc --noEmit`.
+- `npx vitest run tests/stalls.test.ts` runs one file, and `npx vitest run -t "flag a stalled lift"` runs tests by name.
+
+## Current state
+
+Only `src/lib/domain` and `tests/` exist today. The API, UI and database described in `docs/architecture.md` are the target and are not built yet.
+
+## Code notes
+
+- Use the `@/` alias for `src/` in imports. It is set in both `tsconfig.json` and `vitest.config.ts`, so keep the two in sync.
+- `beats()` and `topSetOf()` in `src/lib/domain/top-set.ts` are the shared ranking rule for stalls and chart data. Changing what counts as a better set changes both.
+- `isStalled` leaves deload sessions out and sorts by ISO date string, so keep dates in `YYYY-MM-DD`. It needs more than the window of sessions before it flags a lift. `chartData` does not filter deloads on purpose, so do not copy that filter into it.
+- Tests live in `tests/` and are named by story, for example `describe("story 4 flag a stalled lift")`.
 
 ## Rules
 
