@@ -36,4 +36,5 @@ A shortened log of the real session that built this repo. Each step has a note o
 ## 5. Checks
 
 - 9 unit tests pass and `tsc --noEmit` is clean.
-- `/init` was not run by the agent. Run it in an interactive session, keep its output, and compare it with CLAUDE.md.
+- I ran `/init` with `claude -p "/init"` (d34f447). It made no edits. It compared CLAUDE.md with the repo and suggested five additions: the standard header, single-test commands, the current state, the `@` alias and notes on domain behavior across files. I applied them in a925afd.
+- The `/init` run also warned that one of my deny rules used a pattern that never matches. I fixed the rule in the same commit. **Note:** reading the tool's own warnings found a bug that my review had missed.
