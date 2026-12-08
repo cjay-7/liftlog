@@ -1,0 +1,32 @@
+Ignoring 6 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["~/liftlog"].hasTrustDialogAccepted: true in ~/.claude.json.
+Permission deny rule (.claude/settings.json): Bash(npx vitest:*--config*) has a :* that is not at the end, so it is matched as a * wildcard (the : is literal), not as the trailing :* prefix syntax. It already matches as a * wildcard; moving :* to the end would make it a literal prefix and change which commands match.
+Language server "plugin:typescript-lsp:typescript" couldn't start: its program "typescript-language-server" wasn't found. Check that it's installed and on your PATH. If you don't need it, disable the plugin that provides it.
+I'm skipping the refactor commit. The code already reuses `topSetOf` and `beats`, and the only duplication left is the small ISO date check. `weekly-summary.ts` has the same check as a private function. Sharing it would mean editing another feature, which the skill forbids.
+
+**Commits**
+- `a646abd` `test(personal-records): add failing tests for personal records`
+- `7fd4dd5` `feat(personal-records): list sessions that set a personal record`
+- No refactor commit (see above).
+
+**Red:** before the code existed, the run failed with `Cannot find package '@/lib/domain/personal-records' imported from tests/personal-records.test.ts`.
+
+**Results**
+- Full run: 29 tests pass across 4 files, 12 of them new.
+- `npm run typecheck` is clean.
+
+**What I added**
+- `personalRecords(sessions, exercise)` in `src/lib/domain/personal-records.ts`.
+- It returns `{ date, weightKg, reps }[]`, oldest first.
+- Tests are in `tests/personal-records.test.ts`, under `describe("story 7 personal records")`.
+
+**Assumptions**
+- Deload sessions are left out, as in `isStalled`. A light deload can't be the "first session" record.
+- A tie with the best is not a record, because `beats` is strict. A session that adds reps at the same weight is a record.
+- A session's top set comes from `topSetOf`, and other sets in that session don't count.
+- Sessions are sorted by ISO date string on a copy, so the input isn't changed.
+- Every session date in the input must be a real `YYYY-MM-DD` date, otherwise it throws a `RangeError`. A blank exercise name does too.
+- "Story 7" is my guess at the number, since stories 3, 4 and 6 are the ones in the repo.
+
+**Not done**
+- HawkScan asked for a scan after each commit. I skipped it because no app is running, `HAWK_API_KEY` isn't set, and the change is pure domain code with no route.
+- `docs/hw5/run2-v2-output.txt` was already untracked before this run, and I left it alone.
