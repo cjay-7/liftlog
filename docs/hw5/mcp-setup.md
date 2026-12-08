@@ -38,3 +38,25 @@ The task and its full output are in `docs/hw5/mcp-run-output.txt`. The prompt as
 - A docs server only helps when the prompt tells Claude to use it. The run above said so in the prompt.
 - context7 said it had no docs for the exact installed version, so the answer is the current docs, which may differ.
 - Project servers need a one-time approval, so a fresh clone is not ready until someone runs `claude` once.
+
+## Second task: property-based tests with docs from context7
+
+The first task above left two manual steps, because `npm install` was blocked in the run. For the second task I allowed `npm install`, `npm ls`, `git add` and `git commit` for the run, so it finished alone. The full output is in `docs/hw5/mcp-run2-output.txt`.
+
+| Step | What happened |
+| --- | --- |
+| `resolve-library-id` | Searched "fast-check" and chose `/dubzzz/fast-check` (1848 snippets). |
+| `query-docs` | Returned the `fc.assert(fc.property(...))` form and the optional `@fast-check/vitest` connector. The run used plain `fast-check`. |
+| Install | `fast-check ^4.11.0`, committed alone as `be8a3ef chore(deps)`. |
+| Tests | `tests/properties.test.ts` with three properties, committed as `5640f9d test(properties)`. All 50 tests pass and typecheck is clean. |
+
+### Checking that the properties can fail
+
+The run said it had not shown that the properties can fail. I checked by breaking the code on purpose and restoring it after each try:
+
+| Change to the code | Result |
+| --- | --- |
+| In `stalls.ts`, `<=` became `<` in the session count check | The `isStalled` property failed with a counterexample of two sessions and a window of 2. |
+| In `chart-data.ts`, the final sort was removed | The `chartData` property failed with two sessions in the wrong date order. |
+
+Both counterexamples were shrunk to the smallest input that fails. After restoring the files, all 50 tests passed again.

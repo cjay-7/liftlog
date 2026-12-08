@@ -1,0 +1,28 @@
+Ignoring 6 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["~/liftlog"].hasTrustDialogAccepted: true in ~/.claude.json.
+Permission deny rule (.claude/settings.json): Bash(npx vitest:*--config*) has a :* that is not at the end, so it is matched as a * wildcard (the : is literal), not as the trailing :* prefix syntax. It already matches as a * wildcard; moving :* to the end would make it a literal prefix and change which commands match.
+Language server "plugin:typescript-lsp:typescript" couldn't start: its program "typescript-language-server" wasn't found. Check that it's installed and on your PATH. If you don't need it, disable the plugin that provides it.
+`volumeTrend(sessions, weekStart)` is in `src/lib/domain/volume-trend.ts`. It returns `thisWeekKg`, `lastWeekKg` and `percentChange`, built on two `weeklySummary` calls.
+
+**Commits**
+- `595d9be` `test(volume-trend): add failing tests for week-over-week volume change`
+- `a74065e` `feat(volume-trend): compare this week's volume with last week's`
+- No refactor commit. The code reuses `weeklySummary` and has nothing duplicated.
+
+**Red step**
+The new test file failed because the module doesn't exist yet:
+`Error: Cannot find package '@/lib/domain/volume-trend' imported from tests/volume-trend.test.ts`
+
+**Results**
+- Full suite: 47 of 47 tests pass across 5 files. 18 of those are new.
+- `npm run typecheck`: clean.
+
+**Assumptions**
+- Deload sessions are left out of both weeks, because `weeklySummary` already excludes them. A week with only deload volume counts as no volume, so its percent is `null`.
+- Last week is the 7 days starting on the Monday before `weekStart`.
+- The percent is `Math.trunc` of `(this − last) × 100 / last`. A rise of 1.9% becomes 1, and a drop of 1.9% becomes −1.
+- A change that truncates to −0 is returned as `0`, so `toEqual` and `Object.is` behave.
+- Last week with 0 kg gives `percentChange: null`. This week with 0 kg against a non-zero last week gives −100.
+- A `weekStart` that isn't a real Monday in `YYYY-MM-DD` form throws a `RangeError`. The check comes from `weeklySummary`.
+
+**Not done**
+HawkScan's post-commit hook asked for a scan, but I didn't run one. No app is running, `HAWK_API_KEY` is unset, and this is a pure domain function with no routes. That fits the "no scan without a running app" case.

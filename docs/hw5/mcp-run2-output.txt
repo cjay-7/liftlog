@@ -1,0 +1,28 @@
+Ignoring 6 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["~/liftlog"].hasTrustDialogAccepted: true in ~/.claude.json.
+Permission deny rule (.claude/settings.json): Bash(npx vitest:*--config*) has a :* that is not at the end, so it is matched as a * wildcard (the : is literal), not as the trailing :* prefix syntax. It already matches as a * wildcard; moving :* to the end would make it a literal prefix and change which commands match.
+Language server "plugin:typescript-lsp:typescript" couldn't start: its program "typescript-language-server" wasn't found. Check that it's installed and on your PATH. If you don't need it, disable the plugin that provides it.
+I added fast-check, wrote the three properties in `tests/properties.test.ts`, and committed both. All three properties pass, the full suite passes (6 files, 50 tests), and `npm run typecheck` is clean.
+
+**Context7 calls**
+- `resolve-library-id` ("fast-check"): returned `/dubzzz/fast-check` (High reputation, 1848 snippets), which I used. The other result was `/websites/fast-check_dev`.
+- `query-docs` on `/dubzzz/fast-check` (TypeScript): it showed the plain `fc.assert(fc.property(...))` form and the `@fast-check/vitest` connector's `test.prop([...])`. I used plain `fast-check`, as you asked, because it works in a normal Vitest `it`. The connector is optional.
+
+**Commits**
+- `be8a3ef chore(deps): add fast-check for property-based tests` changes only `package.json` and `package-lock.json` (`fast-check ^4.11.0`).
+- `5640f9d test(properties): add property-based tests for stalls, chart data and records` adds only `tests/properties.test.ts`.
+
+**Properties**
+1. `isStalled` is always false when the session count is at most the window. The window is random from 1 to 8, with up to that many sessions.
+2. `chartData` always returns dates in non-decreasing order. The generator includes deloads and repeated dates.
+3. `personalRecords` always returns non-decreasing weights.
+
+The generators use real ISO dates, so `personalRecords`' date validation never trips.
+
+**Counterexamples:** none, so there was no code-versus-property decision to make.
+
+**Not done**
+- **Mutation check:** I wanted to break each function on purpose and confirm its property fails, but that needed an in-place source edit and was blocked pending approval. So I haven't shown that the properties can fail, only that they pass. Say so if you want me to run it.
+- **Test-first order:** these properties test code that already exists, so they passed on first run. That's why there's no red-then-green pair.
+- **Dependency review:** the Endor hook suggested a `dependency-reviewer` check on `fast-check`. I didn't run one.
+- **JFrog routing:** the JFrog plugin offered to route npm installs through Artifactory. I didn't act on it, and I installed `fast-check` from the public registry.
+- **HawkScan:** not run after either commit, because no app is running and `HAWK_API_KEY` is unset. This is a dev dependency plus tests only, with no routes.

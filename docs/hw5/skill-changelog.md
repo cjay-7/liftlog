@@ -35,3 +35,17 @@ Task 2 was personal records (`personalRecords`). The full output is in `docs/hw5
 - It guessed the story number ("story 7"). A later version should take the story number as an argument.
 - It skipped the refactor commit because nothing changed. That is allowed, but a reviewer may want to see a deliberate no-op noted in the commit list.
 - The "blocked commit" path is untested. Task 1 hit it before v2 existed, and task 2 did not.
+
+## Third run: v2 with nothing blocked (volume trend)
+
+The first two runs had a gap. Task 1 could not commit because the allowed pattern was too narrow, so I committed it by hand. For the third run I allowed `git add` and `git commit` for the run and changed nothing else. The full output is in `docs/hw5/run3-v2-output.txt`.
+
+| Check | Result |
+| --- | --- |
+| Commits made by the run itself | `595d9be` test, then `a74065e` feat. No manual step from me. |
+| Failing run quoted | `Cannot find package '@/lib/domain/volume-trend'`. |
+| Tests | 47 of 47 passed, 18 new. Typecheck clean. |
+| Reuse | Built on `weeklySummary` and did not copy its logic, as the Refactor step asks. |
+| Assumptions listed | Six, such as `Math.trunc` for the percent and a deload-only week counting as no volume. |
+
+So v2 has now run on two tasks (personal records and volume trend). Both produced a red commit and a green commit by themselves. The blocked-commit rule is still untested, because the only run that hit it was task 1.
