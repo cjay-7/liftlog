@@ -1,0 +1,30 @@
+Ignoring 6 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["~/liftlog"].hasTrustDialogAccepted: true in ~/.claude.json.
+Permission deny rule (.claude/settings.json): Bash(npx vitest:*--config*) has a :* that is not at the end, so it is matched as a * wildcard (the : is literal), not as the trailing :* prefix syntax. It already matches as a * wildcard; moving :* to the end would make it a literal prefix and change which commands match.
+Language server "plugin:typescript-lsp:typescript" couldn't start: its program "typescript-language-server" wasn't found. Check that it's installed and on your PATH. If you don't need it, disable the plugin that provides it.
+`weeklySummary(sessions, weekStart)` is written and all 17 tests pass (8 new), and `tsc --noEmit` is clean. I couldn't commit it, though: `git commit` needs approval that I didn't have in this session.
+
+**What's on disk**
+- `tests/weekly-summary.test.ts` is staged, but the commit was blocked.
+- `src/lib/domain/weekly-summary.ts` is untracked.
+- The test file has one edit after I staged it, so it needs re-adding.
+
+**To commit it** (CLAUDE.md wants the test and the code in separate commits):
+```
+git add tests/weekly-summary.test.ts
+git commit -m "test(weekly-summary): cover the weekly summary for story 6"
+git add src/lib/domain/weekly-summary.ts
+git commit -m "feat(weekly-summary): summarise a training week"
+```
+Add the `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` trailer to each. Strictly, the first commit should hold the original red test, but a test that fails on a fixture mistake isn't worth reconstructing.
+
+**What it returns**
+It returns `{ weekStart, sessions, totalSets, totalVolumeKg, deloadSessions }` for the 7 days from the Monday, inclusive on both ends. Dates are compared as `YYYY-MM-DD` strings, the same way `isStalled` does it.
+
+**Decisions to check**
+- **Deloads are excluded from the totals.** I read "counted separately" as: a deload session adds to `deloadSessions` only, not to `sessions`, `totalSets` or `totalVolumeKg`. If you want deload volume included, it's a two-line change in `weekly-summary.ts` and one test expectation.
+- **Bad input throws.** A `weekStart` that isn't a real `YYYY-MM-DD` date, or isn't a Monday, throws a `RangeError`. You didn't ask for that, but `docs/security.md` says to validate input and silently returning zeros would hide bugs.
+- **One test fixed after the fact.** The "empty week" test first used 2026-11-30, whose week includes my own fixture's 12-06 session, so the failure was my test's mistake. I switched it to 2026-11-23 and kept the assertion as strict as before.
+
+**Skill gap:** the `add-feature` skill (v1) says "write tests, then code, then commit", which conflicts with the test-first-commit-first rule in CLAUDE.md. I followed CLAUDE.md. You may want to fix this in the skill.
+
+I skipped the HawkScan step because it scans running web apps and LiftLog has no API or UI yet.
