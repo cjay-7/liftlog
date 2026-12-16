@@ -106,9 +106,9 @@ describe("story 6 training streak", () => {
   it("does not depend on the order of the sessions", () => {
     const sessions = [
       session("2026-12-09"),
-      session("2026-11-25"),
+      session("2026-12-02"),
       session("2026-12-07"),
-      session("2026-11-23"),
+      session("2026-11-30"),
     ];
     expect(trainingStreak(sessions, "2026-12-07")).toBe(2);
   });
