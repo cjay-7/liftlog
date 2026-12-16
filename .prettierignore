@@ -3,3 +3,4 @@ coverage
 package-lock.json
 docs/hw5/*.txt
 docs/init-output.md
+.remember

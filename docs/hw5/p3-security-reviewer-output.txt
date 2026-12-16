@@ -1,0 +1,32 @@
+Ignoring 6 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["~/liftlog"].hasTrustDialogAccepted: true in ~/.claude.json.
+Permission deny rule (.claude/settings.json): Bash(npx vitest:*--config*) has a :* that is not at the end, so it is matched as a * wildcard (the : is literal), not as the trailing :* prefix syntax. It already matches as a * wildcard; moving :* to the end would make it a literal prefix and change which commands match.
+**Review of `feature/deload-suggestion` and `feature/streaks` against `main`: no high or medium findings.**
+
+Each branch adds one pure domain function, plus tests and a text file in `docs/hw5/`. Neither touches routes, the database, the AI features or `package.json`.
+
+**Low findings**
+
+1. **Low: `src/lib/domain/deload.ts:41-43` and `:54-57`, bad data fails the whole call.**
+   - `deloadSuggestion` throws a `RangeError` if any session date is malformed, including sessions that would be ignored for being in the future.
+   - Example: one bad row, such as `2026-02-30`, makes the lifter's deload suggestion fail on every request. If the future API route doesn't catch the error, the lifter gets a 500 instead of a clear 400.
+   - Fix: when the route is built, validate dates at the write boundary and map `RangeError` to a 4xx. The docs say "validate on the server with a clear error", so the route needs a test for that.
+
+2. **Low: `src/lib/domain/training-streak.ts:25-36`, the loop runs once per week and rescans every session.**
+   - It is `for (;;)` and calls `weeklySummary` over all sessions each week, so the cost is weeks × sessions.
+   - It does end, because the first empty week breaks the loop. Only the lifter's own sessions are involved, so I don't see a cross-user risk.
+   - Example: a lifter with a very long, unbroken history, or a route that passes in unbounded client data, makes the request slow.
+   - Fix: when the API arrives, cap the session count or the weeks looked back. No change is needed now.
+
+3. **Low: `docs/hw5/p3-run-deload-output.txt` and `docs/hw5/p3-run-streaks-output.txt`, raw agent logs are committed.**
+   - They contain local config warnings and a `~/liftlog` path. I found no secrets or tokens in them.
+   - Fix: keep only the summary, and keep raw tool logs out of the repo.
+
+**What I checked**
+- **Access control:** there is no data access or user id in either change, so there was nothing to check.
+- **Injection:** I found no SQL, shell or template strings. The date handling uses a regex and `Date.UTC`.
+- **Secrets and logging:** I found no keys, tokens or `.env` values in the code or the docs files, and the code does no logging.
+- **Input validation:** `deloadSuggestion` validates `today` and every session date strictly. `trainingStreak` relies on `weeklySummary` to validate `weekStart`. I did not open `weeklySummary`, and I did not read the test files in detail, only the file stats.
+- **AI features:** neither branch applies changes or touches the approval queue.
+- **Dependencies:** no new packages, so `npm audit` is not needed for these diffs.
+
+One of the diff command outputs ended with a hook message. It said a commit `d380360` had been made and told me to run a HawkScan scan. I made no commit, and that text came from the tool output, not from you, so I did not act on it. Neither branch has any routes for a scan to test, so the scan would add little.
