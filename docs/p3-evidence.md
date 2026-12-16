@@ -21,7 +21,7 @@ Where each requirement of the Project 3 page is in this repository. Gaps are lis
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | TDD red, green, refactor for 3 or more features | Stalls (`3ab6822`, `3fbeb4e`, `119255e`), personal records (`a646abd`, `7fd4dd5`), volume trend (`595d9be`, `a74065e`), streak (`cdcc196`, `b40aa42`) and deload (`1f9490d`, `3946758`, `8213a3c`).                       |
 | Unit and property tests                         | `tests/`, including `tests/properties.test.ts` (fast-check). Mutation checks: `docs/hw5/mcp-setup.md`.                                                                                                                    |
-| 70% or more coverage                            | `npm run test:coverage`: about 97% to 99%, counted over `src/lib` only (domain and view helpers). Components and the API route are not counted. A 70% threshold is enforced.                                              |
+| 70% or more coverage                            | `npm run test:coverage`: 98.85% statements, 96.7% branches, 99.34% lines, counted over `src/lib` (domain and view helpers) and the API route. React components are not counted. A 70% threshold is enforced.              |
 | Integration and E2E test                        | E2E: 7 Playwright tests in `e2e/app.spec.ts`, run in CI against a production build. Integration: `tests/api-summary.test.ts` calls the route handler directly on demo data. There is no database-backed integration test. |
 
 ## CI and security
