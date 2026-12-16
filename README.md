@@ -6,6 +6,8 @@ A training log for people who lift on a fixed split. Lifters log sets, see progr
 
 **Video walkthrough (about 9 minutes):** https://northeastern.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=03e6323d-4b4c-4488-babf-b52200b05ea8
 
+**Blog post:** https://dev.to/cjay7/what-i-learned-giving-claude-code-rules-hooks-and-a-second-pair-of-eyes-3e03
+
 This repository is a Project 3 for the course CS6983, built solo with Claude Code. **Status:** the domain logic, a demo web app (Next.js), tests, Claude Code setup and CI are done. The database, sign in and the AI call are not built yet. See [Status](#status).
 
 ## What exists today
