@@ -1,6 +1,6 @@
 # Annotated Claude Code session log (HW4)
 
-A shortened log of the real session that built this repo. Each step has a note on which part of the workflow it shows.
+A log rebuilt from the commits after the session, not a transcript. The commits were made in one short burst, so the timestamps are minutes apart. Each step has a note on which part of the workflow it shows.
 
 ## 1. Setup (Part 1)
 

@@ -2,7 +2,7 @@
 
 ## What it is and why
 
-context7 is a documentation server. It gives Claude Code the current docs for a library instead of what the model remembers. This project uses Vitest 5, TypeScript 7 and soon Next.js 16 and Supabase, all newer than much of what a model has seen, so a docs server removes a source of wrong config. TypeScript 7 already broke the `baseUrl` option once in this repo (see `docs/session-log.md`).
+context7 is a documentation server. It gives Claude Code the current docs for a library instead of what the model remembers. This project uses Vitest 5, TypeScript 6 (it tried 7 first) and Next.js 16, with Supabase planned, all newer than much of what a model has seen, so a docs server removes a source of wrong config. TypeScript 7 broke the `baseUrl` option once in this repo, before context7 was added (see `docs/session-log.md`). That is the kind of mistake a docs server is meant to prevent.
 
 ## How to reproduce
 
