@@ -42,14 +42,19 @@ test.describe("lifter dashboard", () => {
 });
 
 test.describe("coach view", () => {
-  test("is reachable from the navigation and read only", async ({ page }) => {
+  test("is reachable from the navigation and shows the shared lifts", async ({
+    page,
+  }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Coach" }).click();
     await expect(page).toHaveURL(/\/coach$/);
     await expect(
       page.getByRole("heading", { name: "Coach view" }),
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Approve" })).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "squat" })).toContainText(
+      /\d+ sessions?\./,
+    );
+    await expect(page.getByText("sees every lift")).toBeVisible();
   });
 
   test("a coach can add a note", async ({ page }) => {

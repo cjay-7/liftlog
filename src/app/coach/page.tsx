@@ -8,7 +8,8 @@ export default function CoachPage() {
     <>
       <h1>Coach view</h1>
       <p className="sub">
-        Read only. A coach sees the lifts the lifter shared, and nothing else.
+        Demo data. In this version the coach sees every lift. Choosing what to
+        share comes with sign in.
       </p>
       <h2>Shared lifts</h2>
       <div className="grid">
@@ -20,9 +21,13 @@ export default function CoachPage() {
               <div className="label" style={{ textTransform: "capitalize" }}>
                 {lift}
               </div>
-              <div className="value">{latest?.topWeightKg} kg</div>
+              <div className="value">
+                {latest ? `${latest.topWeightKg} kg` : "No sessions yet"}
+              </div>
               <div className="note">
-                {points.length} sessions.{" "}
+                {points.length === 1
+                  ? "1 session."
+                  : `${points.length} sessions.`}{" "}
                 {isStalled(DEMO_SESSIONS, lift) ? "Stalled." : "Progressing."}
               </div>
             </section>
