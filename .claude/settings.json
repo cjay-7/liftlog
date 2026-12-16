@@ -25,13 +25,19 @@
       "Bash(git commit --template:*)",
       "Bash(git add -f:*)",
       "Bash(git add --force:*)",
-      "Bash(npx vitest:*--config*)"
+      "Bash(npx vitest:*--config*)",
+      "Edit(./.env*)",
+      "Write(./.env*)",
+      "Edit(./package-lock.json)",
+      "Write(./package-lock.json)",
+      "Bash(cat .env*)",
+      "Bash(echo * > .env*)"
     ]
   },
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Edit|Write|MultiEdit",
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
         "hooks": [
           {
             "type": "command",
@@ -42,7 +48,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Edit|Write|MultiEdit",
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
         "hooks": [
           {
             "type": "command",

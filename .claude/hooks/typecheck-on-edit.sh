@@ -7,7 +7,8 @@ case "$file" in
   *) exit 0 ;;
 esac
 cd "$CLAUDE_PROJECT_DIR" 2>/dev/null || exit 0
-out=$(npx tsc --noEmit 2>&1)
+[ -x ./node_modules/.bin/tsc ] || exit 0
+out=$(./node_modules/.bin/tsc --noEmit 2>&1)
 if [ $? -ne 0 ]; then
   echo "Typecheck failed after editing $file:" >&2
   echo "$out" | head -20 >&2
