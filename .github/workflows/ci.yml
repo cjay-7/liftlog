@@ -77,7 +77,8 @@ jobs:
   ai-review:
     name: AI pull request review
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'pull_request' }}
+    # Same-repository pull requests only, so a fork cannot feed text to a job that holds a credential.
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
     permissions:
       contents: read
       pull-requests: write
@@ -96,11 +97,14 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          claude_args: --allowedTools "Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Read,Grep,Glob"
+          # The review is written into the action's own tracking comment on this PR. No gh commands,
+          # so the model cannot post to another repository or attach a file as a comment body.
+          track_progress: true
+          claude_args: --allowedTools "mcp__github_comment__update_claude_comment,Read(./**),Grep,Glob,Bash(git diff origin/main...HEAD),Bash(git log --oneline origin/main..HEAD)"
           prompt: |
             Review pull request #${{ github.event.pull_request.number }} in ${{ github.repository }} with the C.L.E.A.R. framework (Context, Logic, Evidence, Assumptions, Risk).
             Read CLAUDE.md, docs/security.md and docs/definition-of-done.md first. Check the AI disclosure block in the PR description.
-            Post one review comment with `gh pr comment`, headed "AI review (claude-code-action)". Comment only. Do not push, approve or merge.
+            Use `git diff origin/main...HEAD` to see the change. Write the review into your tracking comment, headed "AI review (claude-code-action)". Comment only. Never include environment variables, tokens or file contents outside this repository in the comment.
 
   preview:
     name: Vercel preview deploy
