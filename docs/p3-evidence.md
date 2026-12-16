@@ -28,7 +28,7 @@ Where each requirement of the Project 3 page is in this repository. Gaps are lis
 
 | Requirement                | Where                                                                                                                                                                                                                                         |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pipeline stages            | `.github/workflows/ci.yml`: lint and format, typecheck, tests with coverage, npm audit and secrets, AI review (needs an `ANTHROPIC_API_KEY` secret), Playwright, preview and production deploy.                                               |
+| Pipeline stages            | `.github/workflows/ci.yml`: lint and format, typecheck, tests with coverage, npm audit and secrets, AI review (needs an `ANTHROPIC_API_KEY` secret), Playwright, preview and production deploy (these two only print a message, see Gaps).    |
 | Security gates (4 or more) | Pre-commit secrets check (`.githooks/pre-commit`, and gitleaks in CI), `npm audit` in CI, the `security-reviewer` sub-agent, security criteria in `docs/definition-of-done.md`, OWASP notes in `docs/security.md`, which `CLAUDE.md` imports. |
 
 ## Gaps
@@ -36,7 +36,7 @@ Where each requirement of the Project 3 page is in this repository. Gaps are lis
 - **The app serves demo data only.** There is a Next.js app (lifter dashboard, coach view, AI suggestion queue, `GET /api/summary`) with Playwright end to end tests that run in CI. There is no database, no sign in and no saved data. The two roles are two pages, not two accounts.
 - **The AI suggestion is written by hand.** The Claude Agent SDK call is not wired up. The page says so.
 - **The security-reviewer sub-agent flagged the missing access checks** on the coach view and the API, and the missing audit trail for decisions. These need the database first. See the comment on PR 3.
-- **Vercel:** the app is deployed only if the repository has been connected to Vercel. CI prints that Vercel handles preview and production deploys through its GitHub integration.
+- **Vercel:** the app is deployed to production at https://liftlog-bay-nine.vercel.app, deployed from `main` with the Vercel CLI (`vercel deploy --prod`). Automatic deploys on push and preview URLs for pull requests are not working yet, because the Vercel account has no GitHub login connection. The CI preview and production deploy jobs only print a message.
 - **The AI review job is skipped** until an `ANTHROPIC_API_KEY` secret is added to the repository.
 - **Auto-memory** was not demonstrated in this repository.
 - **Pair process:** this is a solo project, so there are no partner standups, sprints or partner reviews. The reviews on the PRs are by a second agent.

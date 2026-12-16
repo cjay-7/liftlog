@@ -2,6 +2,8 @@
 
 A training log for people who lift on a fixed split. Lifters log sets, see progress per lift, and get flagged when a lift stalls. An invited coach can view and comment. Claude drafts a weekly summary and suggests the next session, and the lifter approves every change.
 
+**Live demo:** https://liftlog-bay-nine.vercel.app (demo data only). API: `/api/summary?week=2026-12-07`.
+
 This repository is a Project 3 for the course CS6983, built solo with Claude Code. **Status:** the domain logic, a demo web app (Next.js), tests, Claude Code setup and CI are done. The database, sign in and the AI call are not built yet. See [Status](#status).
 
 ## What exists today
