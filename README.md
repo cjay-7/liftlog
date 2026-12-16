@@ -10,13 +10,15 @@ This repository is a Project 3 for the course CS6983, built solo with Claude Cod
 
 Pure TypeScript functions in `src/lib/domain`, each built test first:
 
-| Function          | What it does                                                              |
-| ----------------- | ------------------------------------------------------------------------- |
-| `isStalled`       | Flags a lift with no new best in the last 3 sessions, leaving deloads out |
-| `chartData`       | One point per session for a lift: top weight, reps and volume             |
-| `weeklySummary`   | Sessions, sets and volume for a Monday-to-Sunday week                     |
-| `personalRecords` | Each session that set a new personal record                               |
-| `volumeTrend`     | This week's volume against last week's, as a percent change               |
+| Function           | What it does                                                              |
+| ------------------ | ------------------------------------------------------------------------- |
+| `isStalled`        | Flags a lift with no new best in the last 3 sessions, leaving deloads out |
+| `chartData`        | One point per session for a lift: top weight, reps and volume             |
+| `weeklySummary`    | Sessions, sets and volume for a Monday-to-Sunday week                     |
+| `personalRecords`  | Each session that set a new personal record                               |
+| `volumeTrend`      | This week's volume against last week's, as a percent change               |
+| `trainingStreak`   | Consecutive weeks that met the session target                             |
+| `deloadSuggestion` | Suggests a deload week after a run of hard weeks, ignoring future dates   |
 
 ## Architecture
 
@@ -32,7 +34,7 @@ flowchart LR
   Agent --> Log[Audit log of what AI read and what was decided]
 ```
 
-The solid parts today are the domain box and its tests. The rest is the target design in [docs/architecture.md](docs/architecture.md).
+Built today: the domain box, its tests and a Next.js app on Vercel that reads demo data. The database, sign in and the AI call are the target design in [docs/architecture.md](docs/architecture.md).
 
 ## Run it
 
@@ -50,6 +52,6 @@ See [CLAUDE.md](CLAUDE.md). It imports the architecture, testing, security and d
 
 ## Status
 
-Done: domain logic with test-first history, 70%+ coverage, property-based tests, a Next.js app with a lifter dashboard, a read-only coach view, an AI suggestion queue (the AI only proposes) and `GET /api/summary`, Playwright end to end tests, skills, hooks, a sub-agent, MCP, lint, format, typecheck, secrets scanning, security headers and CI.
+Done: domain logic with test-first history, 70%+ coverage, property-based tests, a Next.js app with a lifter dashboard, a coach view (it shows every lift and has a note box that is not saved), an AI suggestion queue (the AI only proposes) and `GET /api/summary`, Playwright end to end tests, skills, hooks, a sub-agent, MCP, lint, format, typecheck, secrets scanning, security headers and CI.
 
 Not done: the database (Supabase), sign in, saved suggestion decisions and coach notes, the Claude Agent SDK call (the demo suggestion is written by hand), the blog post and the demo video. The app serves demo data only.

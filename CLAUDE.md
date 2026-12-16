@@ -19,7 +19,11 @@ A training log for people who lift on a fixed split. Lifters log sets, see progr
 
 ## Current state
 
-Only `src/lib/domain` and `tests/` exist today. The API, UI and database described in `docs/architecture.md` are the target and are not built yet.
+Built: the domain functions in `src/lib/domain`, a Next.js App Router app (`src/app`: the lifter dashboard at `/`, the coach view at `/coach` and `GET /api/summary`), view helpers in `src/lib/lift-view.ts`, unit tests in `tests/` and Playwright tests in `e2e/`. The app reads constant demo data from `src/lib/demo-data.ts`. It is deployed at https://liftlog-bay-nine.vercel.app.
+
+Not built: the database and sign in (Supabase is the plan in `docs/architecture.md`), saved decisions and notes, and the Claude Agent SDK call. Issue #4 lists what the database PR must include.
+
+- Coverage only counts `src/lib`, so new app logic belongs in a pure helper there, with tests, not inline in a component.
 
 ## Code notes
 
