@@ -1,0 +1,47 @@
+Ignoring 6 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["~/liftlog"].hasTrustDialogAccepted: true in ~/.claude.json.
+Permission deny rule (.claude/settings.json): Bash(npx vitest:*--config*) has a :* that is not at the end, so it is matched as a * wildcard (the : is literal), not as the trailing :* prefix syntax. It already matches as a * wildcard; moving :* to the end would make it a literal prefix and change which commands match.
+**Security review of `feature/web-app` against main**
+
+I read the diff for `src`, `e2e`, `playwright.config.ts` and `next.config.ts`. I did not read `src/lib/domain/*`, `package.json` or the lockfile, because they are outside the diff you gave me. I did not run the app.
+
+Nothing here can leak data today, because every route and page serves hardcoded demo data. The findings are about patterns that become real holes once the database is wired in.
+
+**Findings**
+
+1. **Medium: no identity or role check on the coach view or the API.**
+   - Where: `src/app/coach/page.tsx:8-36` and `src/app/api/summary/route.ts:8-29`.
+   - How it goes wrong: `/coach` and `/api/summary` read a global `DEMO_SESSIONS` and never look at a session. The page says "a coach sees the lifts the lifter shared", but nothing filters by what was shared. It maps over every lift in `DEMO_LIFTS`. If someone swaps in a Supabase query without adding auth, any visitor sees any lifter's data, and a coach sees everything.
+   - Smallest fix: before the data layer lands, get the user id from the verified session on the server (never from `?lifter=` or the body). Rely on row level security for the coach filter. Add a test that a coach gets 403 or an empty result for an unshared lift. Until then, keep the "Demo data only" copy on `/coach` as well, because it is only on the lifter page.
+
+2. **Medium: the approve/reject flow is client-only, with no audit trail.**
+   - Where: `src/components/suggestion-queue.tsx:7-43`.
+   - How it goes wrong: the decision lives in `useState`, so nothing is recorded server-side. The UI tells the lifter "You approved this suggestion", but a refresh loses it. When the AI call is wired up, the approval has to be a server action that checks the lifter's session and the suggestion's owner, and the audit log (what the AI read, what the lifter decided) is the DoD requirement.
+   - Good: the AI can't apply anything here, since approve only sets local state.
+   - Smallest fix: when wiring the AI, add a `POST /api/suggestions/:id/decision` route. It should take the user id from the session, store the decision, and write the audit row. Add a test that a lifter can't decide another lifter's suggestion.
+
+3. **Low: the coach note has no server-side validation yet.**
+   - Where: `src/components/coach-note.tsx:15-21`.
+   - How it goes wrong: the only check is `trim()` and non-empty, with no length limit. Today this is harmless, because React escapes the text and nothing is sent. Once notes are saved, a 10 MB note or an unvalidated lifter id would reach the database.
+   - Smallest fix: when the route is added, validate length (for example 1–1000 characters) on the server and return a clear 400. Take the coach id from the session and check that the coach is linked to the lifter.
+
+4. **Low: the route only turns `RangeError` into a 400.**
+   - Where: `src/app/api/summary/route.ts:22-27`.
+   - How it goes wrong: any other validation failure thrown by the domain code, such as a `TypeError` on a malformed date, rethrows and becomes a 500. Whether that happens depends on `weeklySummary` and `volumeTrend`, which I did not read. The e2e test only covers the non-Monday case. The route also rejects a bad format only through the domain code, with no checks of its own.
+   - Smallest fix: check `/^\d{4}-\d{2}-\d{2}$/` in the route before calling the domain, and add tests for `week=abc`, `week=2026-13-40` and a repeated `week` parameter.
+
+5. **Low: no security headers.**
+   - Where: `next.config.ts`.
+   - Detail: `poweredByHeader: false` is good. There is no `headers()` with a CSP, `X-Content-Type-Options`, `Referrer-Policy` or `frame-ancestors`. A clickjacking-style attack on the Approve button is the realistic risk once it does something.
+   - Smallest fix: add a `headers()` block with a restrictive CSP and `frame-ancestors 'none'`.
+
+6. **Dependencies: not verified.**
+   - The diff uses `next`, `react`, `@playwright/test` and the `Link` import, so `package.json` and the lockfile must have changed outside the paths I was given.
+   - Required: run `npm audit --audit-level=high` and read the `package.json` diff before merge.
+
+**What I checked and found clean**
+
+- **Access control:** no handler takes a user id from the request. The only request input is `week`.
+- **Injection:** there is no SQL, shell or template built from strings. `week` is never echoed back in the error. The SVG, `aria-label` and ids are built only from constants and numbers.
+- **Secrets:** no keys, tokens, `.env` references or credentials in code, tests or configs. The Playwright config has only `localhost`.
+- **Logging:** there are no `console.*` calls and nothing logs request bodies.
+- **XSS:** there is no `dangerouslySetInnerHTML`. User-entered note text is rendered as escaped React text.
