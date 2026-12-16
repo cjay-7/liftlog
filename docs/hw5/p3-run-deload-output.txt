@@ -1,0 +1,27 @@
+Ignoring 6 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["~/liftlog"].hasTrustDialogAccepted: true in ~/.claude.json.
+Permission deny rule (.claude/settings.json): Bash(npx vitest:*--config*) has a :* that is not at the end, so it is matched as a * wildcard (the : is literal), not as the trailing :* prefix syntax. It already matches as a * wildcard; moving :* to the end would make it a literal prefix and change which commands match.
+Permission deny rule (.claude/settings.json): Write(./.env*) is not matched by file permission checks — only Edit(path) rules are. Use Edit(./.env*) instead (Edit rules cover all file-editing tools).
+Permission deny rule (.claude/settings.json): Write(./package-lock.json) is not matched by file permission checks — only Edit(path) rules are. Use Edit(./package-lock.json) instead (Edit rules cover all file-editing tools).
+Language server "plugin:typescript-lsp:typescript" couldn't start: its program "typescript-language-server" wasn't found. Check that it's installed and on your PATH. If you don't need it, disable the plugin that provides it.
+I added `deloadSuggestion(sessions, today)` in `src/lib/domain/deload.ts`. It returns `{ weeks, suggestDeload }`, and all 64 tests pass (14 of them new) and typecheck is clean.
+
+**Red:** the new tests failed at import with `Error: Cannot find package '@/lib/domain/deload' imported from tests/deload.test.ts`, because the module didn't exist yet.
+
+**Commits**
+- `1f9490d` test(deload): add failing tests for the deload suggestion
+- `3946758` feat(deload): suggest a deload after 6 weeks without one
+- `8213a3c` refactor(deload): parse each session date once
+
+Every commit has the `Co-Authored-By` trailer.
+
+**Assumptions**
+- The return is `{ weeks: number | null; suggestDeload: boolean }`. The 6-week threshold is exported as `DELOAD_AFTER_WEEKS`.
+- "Whole weeks" means `floor(days / 7)`, counted in UTC calendar days. For example, 42 days gives 6 weeks and 41 days gives 5.
+- Counting starts from the latest session with `isDeload: true`, or from the earliest session if there is none. Input order doesn't matter, and the input array isn't modified.
+- With no sessions it returns `{ weeks: null, suggestDeload: false }`.
+- Dates must be real `YYYY-MM-DD` dates, for `today` and for every session. Anything else throws a `RangeError`, including `2026-02-30` and `12/15/2026`.
+- If `today` is before the date weeks are counted from, it throws a `RangeError` instead of returning a negative number. If you'd rather clamp to 0 or ignore future sessions, that's a one-line change.
+
+**Not done**
+- HawkScan did not run. The post-commit hook asked for it, but `HAWK_API_KEY` isn't set and there is no app running. This change is a pure function with no routes, so there's nothing to scan.
+- The typecheck hook reported errors twice while I was writing the test and then the code. The first was expected, since the module didn't exist yet. The second came from the code mid-edit, and the final typecheck is clean.
