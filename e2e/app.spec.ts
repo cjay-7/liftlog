@@ -75,3 +75,16 @@ test.describe("api", () => {
     expect(bad.status()).toBe(400);
   });
 });
+
+test.describe("security headers", () => {
+  test("every page sends basic protective headers", async ({ request }) => {
+    const response = await request.get("/");
+    const headers = response.headers();
+    expect(headers["x-content-type-options"]).toBe("nosniff");
+    expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+    expect(headers["content-security-policy"]).toContain(
+      "frame-ancestors 'none'",
+    );
+    expect(headers["x-powered-by"]).toBeUndefined();
+  });
+});
