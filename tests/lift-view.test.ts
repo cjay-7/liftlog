@@ -78,9 +78,9 @@ describe("sparklineCoords", () => {
   it("draws a flat line across the width for a single point", () => {
     const coords = sparklineCoords([point("2026-12-01", 80)], 224, 56);
     expect(coords).toHaveLength(2);
-    expect(coords[0].x).toBe(0);
-    expect(coords[1].x).toBe(224);
-    expect(coords[0].y).toBe(coords[1].y);
+    expect(coords[0]?.x).toBe(0);
+    expect(coords[1]?.x).toBe(224);
+    expect(coords[0]?.y).toBe(coords[1]?.y);
   });
 
   it("puts the heaviest session at the top of the chart", () => {
@@ -89,8 +89,9 @@ describe("sparklineCoords", () => {
       224,
       56,
     );
-    expect(coords[1].y).toBeLessThan(coords[0].y);
-    expect(coords[1].x).toBe(224);
+    const [first, second] = coords;
+    expect(second?.y).toBeLessThan(first?.y ?? 0);
+    expect(second?.x).toBe(224);
   });
 
   it("keeps every coordinate inside the chart", () => {
