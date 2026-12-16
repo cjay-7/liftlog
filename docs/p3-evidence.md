@@ -33,8 +33,10 @@ Where each requirement of the Project 3 page is in this repository. Gaps are lis
 
 ## Gaps
 
-- **No web app yet.** There is no Next.js app, no database, no authentication and no Vercel deployment. The Playwright, preview and production deploy jobs print that there is nothing to run, so those green marks are placeholders and not tests.
-- **No integration or end to end test**, for the same reason.
+- **The app serves demo data only.** There is a Next.js app (lifter dashboard, coach view, AI suggestion queue, `GET /api/summary`) with Playwright end to end tests that run in CI. There is no database, no sign in and no saved data. The two roles are two pages, not two accounts.
+- **The AI suggestion is written by hand.** The Claude Agent SDK call is not wired up. The page says so.
+- **The security-reviewer sub-agent flagged the missing access checks** on the coach view and the API, and the missing audit trail for decisions. These need the database first. See the comment on PR 3.
+- **Vercel:** the app is deployed only if the repository has been connected to Vercel. CI prints that Vercel handles preview and production deploys through its GitHub integration.
 - **The AI review job is skipped** until an `ANTHROPIC_API_KEY` secret is added to the repository.
 - **Auto-memory** was not demonstrated in this repository.
 - **Pair process:** this is a solo project, so there are no partner standups, sprints or partner reviews. The reviews on the PRs are by a second agent.

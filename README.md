@@ -2,7 +2,7 @@
 
 A training log for people who lift on a fixed split. Lifters log sets, see progress per lift, and get flagged when a lift stalls. An invited coach can view and comment. Claude drafts a weekly summary and suggests the next session, and the lifter approves every change.
 
-This repository is a Project 3 for the course CS6983, built solo with Claude Code. **Status:** the domain logic, tests, Claude Code setup and CI are done. The web app (Next.js, Supabase, Vercel) is not built yet. See [Status](#status).
+This repository is a Project 3 for the course CS6983, built solo with Claude Code. **Status:** the domain logic, a demo web app (Next.js), tests, Claude Code setup and CI are done. The database, sign in and the AI call are not built yet. See [Status](#status).
 
 ## What exists today
 
@@ -48,6 +48,6 @@ See [CLAUDE.md](CLAUDE.md). It imports the architecture, testing, security and d
 
 ## Status
 
-Done: domain logic with test-first history, 70%+ coverage, property-based tests, skills, hooks, sub-agent, MCP, lint, format, typecheck, secrets scanning and CI.
+Done: domain logic with test-first history, 70%+ coverage, property-based tests, a Next.js app with a lifter dashboard, a read-only coach view, an AI suggestion queue (the AI only proposes) and `GET /api/summary`, Playwright end to end tests, skills, hooks, a sub-agent, MCP, lint, format, typecheck, secrets scanning, security headers and CI.
 
-Not done: the Next.js app, authentication, the database, the Playwright end to end test, the Vercel deployment, the AI summary feature, the blog post and the demo video. The CI jobs for Playwright, preview and production deploy turn on when those files exist.
+Not done: the database (Supabase), sign in, saved suggestion decisions and coach notes, the Claude Agent SDK call (the demo suggestion is written by hand), the blog post and the demo video. The app serves demo data only.
