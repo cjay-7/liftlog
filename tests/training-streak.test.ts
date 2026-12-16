@@ -71,6 +71,63 @@ describe("story 6 training streak", () => {
     expect(trainingStreak(sessions, "2026-12-07")).toBe(1);
   });
 
+  it("skips a week with deload sessions: it neither adds to the streak nor ends it", () => {
+    const sessions = [
+      session("2026-11-16"),
+      session("2026-11-18"),
+      session("2026-11-23"),
+      session("2026-11-25"),
+      session("2026-11-30", true),
+      session("2026-12-01", true),
+      session("2026-12-02", true),
+      session("2026-12-07"),
+      session("2026-12-09"),
+    ];
+    expect(trainingStreak(sessions, "2026-12-07")).toBe(3);
+  });
+
+  it("skips a week with a deload even when it also has 2 regular sessions", () => {
+    const sessions = [
+      session("2026-11-23"),
+      session("2026-11-25"),
+      session("2026-11-30"),
+      session("2026-12-01"),
+      session("2026-12-02", true),
+      session("2026-12-07"),
+      session("2026-12-09"),
+    ];
+    // The deload week of 2026-11-30 is skipped, not counted.
+    expect(trainingStreak(sessions, "2026-12-07")).toBe(2);
+  });
+
+  it("skips the given week itself when it has a deload and walks back from there", () => {
+    const sessions = [
+      session("2026-11-16"),
+      session("2026-11-18"),
+      session("2026-11-23"),
+      session("2026-11-25"),
+      session("2026-11-30", true),
+    ];
+    expect(trainingStreak(sessions, "2026-11-30")).toBe(2);
+  });
+
+  it("still ends the streak at an empty week after skipping a deload week", () => {
+    const sessions = [
+      session("2026-11-16"),
+      session("2026-11-18"),
+      // 2026-11-23 has no sessions at all: the streak ends there.
+      session("2026-11-30", true),
+      session("2026-12-07"),
+      session("2026-12-09"),
+    ];
+    expect(trainingStreak(sessions, "2026-12-07")).toBe(1);
+  });
+
+  it("counts two sessions on the same date as two", () => {
+    const sessions = [session("2026-12-07"), session("2026-12-07")];
+    expect(trainingStreak(sessions, "2026-12-07")).toBe(1);
+  });
+
   it("counts Monday and Sunday as the first and last days of a week", () => {
     const sessions = [
       session("2026-11-29"), // Sunday: last day of the week of 2026-11-23
