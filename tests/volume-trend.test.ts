@@ -7,7 +7,12 @@ import type { Session } from "@/lib/domain/types";
 const THIS_WEEK = "2026-12-07";
 
 /** One session with a single set, so volume is easy to read: kg times reps. */
-function session(date: string, weightKg: number, reps: number, isDeload = false): Session {
+function session(
+  date: string,
+  weightKg: number,
+  reps: number,
+  isDeload = false,
+): Session {
   return { date, isDeload, sets: [{ exercise: "squat", weightKg, reps }] };
 }
 
@@ -40,29 +45,46 @@ describe("story 3 and 6 volume trend", () => {
 
   it("rounds a rise down toward zero", () => {
     // 1019 / 1000 is +1.9%, which becomes 1.
-    const sessions = [session("2026-11-30", 1000, 1), session("2026-12-07", 1019, 1)];
+    const sessions = [
+      session("2026-11-30", 1000, 1),
+      session("2026-12-07", 1019, 1),
+    ];
     expect(volumeTrend(sessions, THIS_WEEK).percentChange).toBe(1);
   });
 
   it("rounds a drop up toward zero, not down", () => {
     // 981 / 1000 is -1.9%, which becomes -1 (not -2).
-    const sessions = [session("2026-11-30", 1000, 1), session("2026-12-07", 981, 1)];
+    const sessions = [
+      session("2026-11-30", 1000, 1),
+      session("2026-12-07", 981, 1),
+    ];
     expect(volumeTrend(sessions, THIS_WEEK).percentChange).toBe(-1);
   });
 
   it("reports a drop as a negative percent", () => {
-    const sessions = [session("2026-11-30", 100, 10), session("2026-12-07", 100, 5)];
+    const sessions = [
+      session("2026-11-30", 100, 10),
+      session("2026-12-07", 100, 5),
+    ];
     expect(volumeTrend(sessions, THIS_WEEK).percentChange).toBe(-50);
   });
 
   it("returns 0, not -0, for a change that rounds to nothing", () => {
     // 999 / 1000 is -0.1%, which truncates to -0 unless it is normalized.
-    const sessions = [session("2026-11-30", 1000, 1), session("2026-12-07", 999, 1)];
-    expect(Object.is(volumeTrend(sessions, THIS_WEEK).percentChange, 0)).toBe(true);
+    const sessions = [
+      session("2026-11-30", 1000, 1),
+      session("2026-12-07", 999, 1),
+    ];
+    expect(Object.is(volumeTrend(sessions, THIS_WEEK).percentChange, 0)).toBe(
+      true,
+    );
   });
 
   it("returns 0 when volume is unchanged", () => {
-    const sessions = [session("2026-11-30", 100, 10), session("2026-12-07", 100, 10)];
+    const sessions = [
+      session("2026-11-30", 100, 10),
+      session("2026-12-07", 100, 10),
+    ];
     expect(volumeTrend(sessions, THIS_WEEK).percentChange).toBe(0);
   });
 
@@ -145,7 +167,10 @@ describe("story 3 and 6 volume trend", () => {
 
   it("finds last week across a month and year boundary", () => {
     // Last week is 2026-12-28 to 2027-01-03 when this week starts 2027-01-04.
-    const sessions = [session("2026-12-28", 100, 10), session("2027-01-04", 100, 15)];
+    const sessions = [
+      session("2026-12-28", 100, 10),
+      session("2027-01-04", 100, 15),
+    ];
     expect(volumeTrend(sessions, "2027-01-04")).toEqual({
       thisWeekKg: 1500,
       lastWeekKg: 1000,

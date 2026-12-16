@@ -21,7 +21,9 @@ const MONDAY = 1;
 function parseIsoDate(value: string): Date {
   const date = new Date(`${value}T00:00:00Z`);
   if (!ISO_DATE.test(value) || Number.isNaN(date.getTime())) {
-    throw new RangeError(`Expected an ISO date like 2026-12-01, got "${value}"`);
+    throw new RangeError(
+      `Expected an ISO date like 2026-12-01, got "${value}"`,
+    );
   }
   // Reject rolled-over dates such as 2026-02-30.
   if (date.toISOString().slice(0, 10) !== value) {

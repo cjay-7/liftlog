@@ -18,14 +18,14 @@ context7 is a documentation server. It gives Claude Code the current docs for a 
 
 The task and its full output are in `docs/hw5/mcp-run-output.txt`. The prompt asked Claude Code to look up the current Vitest docs for coverage thresholds and then set up 70% coverage for `src/lib/domain`, which Project 3 requires.
 
-| Step | What happened |
-| --- | --- |
-| `resolve-library-id` | Searched "Vitest" and picked `/vitest-dev/vitest`, because it had the most snippets and the highest score of three matches. |
+| Step                      | What happened                                                                                                                                                                             |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resolve-library-id`      | Searched "Vitest" and picked `/vitest-dev/vitest`, because it had the most snippets and the highest score of three matches.                                                               |
 | `query-docs` (thresholds) | Returned the shape of `coverage.thresholds`: `lines`, `branches`, `functions`, `statements` as minimum percentages. It said it had no docs indexed for 5.1.2 and served the current ones. |
-| `query-docs` (provider) | Returned `coverage: { provider: 'v8' }`, the `include` option, and `npm i -D @vitest/coverage-v8`. |
-| Edit | Added the `test.coverage` block to `vitest.config.ts` and a `test:coverage` script. |
-| Blocked | The sandboxed run could not run `npm install`. I ran `npm install` and `npm run test:coverage` myself. |
-| Result | Statements 97.4%, branches 92.9%, functions 95.2%, lines 98.5%. All above the 70% threshold. |
+| `query-docs` (provider)   | Returned `coverage: { provider: 'v8' }`, the `include` option, and `npm i -D @vitest/coverage-v8`.                                                                                        |
+| Edit                      | Added the `test.coverage` block to `vitest.config.ts` and a `test:coverage` script.                                                                                                       |
+| Blocked                   | The sandboxed run could not run `npm install`. I ran `npm install` and `npm run test:coverage` myself.                                                                                    |
+| Result                    | Statements 97.4%, branches 92.9%, functions 95.2%, lines 98.5%. All above the 70% threshold.                                                                                              |
 
 ## What it makes possible that was not before
 
@@ -43,20 +43,20 @@ The task and its full output are in `docs/hw5/mcp-run-output.txt`. The prompt as
 
 The first task above left two manual steps, because `npm install` was blocked in the run. For the second task I allowed `npm install`, `npm ls`, `git add` and `git commit` for the run, so it finished alone. The full output is in `docs/hw5/mcp-run2-output.txt`.
 
-| Step | What happened |
-| --- | --- |
-| `resolve-library-id` | Searched "fast-check" and chose `/dubzzz/fast-check` (1848 snippets). |
-| `query-docs` | Returned the `fc.assert(fc.property(...))` form and the optional `@fast-check/vitest` connector. The run used plain `fast-check`. |
-| Install | `fast-check ^4.11.0`, committed alone as `be8a3ef chore(deps)`. |
-| Tests | `tests/properties.test.ts` with three properties, committed as `5640f9d test(properties)`. All 50 tests pass and typecheck is clean. |
+| Step                 | What happened                                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `resolve-library-id` | Searched "fast-check" and chose `/dubzzz/fast-check` (1848 snippets).                                                                |
+| `query-docs`         | Returned the `fc.assert(fc.property(...))` form and the optional `@fast-check/vitest` connector. The run used plain `fast-check`.    |
+| Install              | `fast-check ^4.11.0`, committed alone as `be8a3ef chore(deps)`.                                                                      |
+| Tests                | `tests/properties.test.ts` with three properties, committed as `5640f9d test(properties)`. All 50 tests pass and typecheck is clean. |
 
 ### Checking that the properties can fail
 
 The run said it had not shown that the properties can fail. I checked by breaking the code on purpose and restoring it after each try:
 
-| Change to the code | Result |
-| --- | --- |
+| Change to the code                                         | Result                                                                                   |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | In `stalls.ts`, `<=` became `<` in the session count check | The `isStalled` property failed with a counterexample of two sessions and a window of 2. |
-| In `chart-data.ts`, the final sort was removed | The `chartData` property failed with two sessions in the wrong date order. |
+| In `chart-data.ts`, the final sort was removed             | The `chartData` property failed with two sessions in the wrong date order.               |
 
 Both counterexamples were shrunk to the smallest input that fails. After restoring the files, all 50 tests passed again.

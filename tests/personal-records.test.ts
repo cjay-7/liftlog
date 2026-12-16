@@ -10,7 +10,10 @@ function squat(date: string, weightKg: number, reps: number): Session {
 describe("story 7 personal records", () => {
   it("returns nothing when the exercise was never done", () => {
     const sessions: Session[] = [
-      { date: "2026-12-01", sets: [{ exercise: "bench", weightKg: 80, reps: 5 }] },
+      {
+        date: "2026-12-01",
+        sets: [{ exercise: "bench", weightKg: 80, reps: 5 }],
+      },
     ];
     expect(personalRecords(sessions, "squat")).toEqual([]);
     expect(personalRecords([], "squat")).toEqual([]);
@@ -88,7 +91,10 @@ describe("story 7 personal records", () => {
   it("ignores other lifts", () => {
     const sessions: Session[] = [
       squat("2026-12-01", 100, 5),
-      { date: "2026-12-03", sets: [{ exercise: "bench", weightKg: 200, reps: 5 }] },
+      {
+        date: "2026-12-03",
+        sets: [{ exercise: "bench", weightKg: 200, reps: 5 }],
+      },
     ];
     expect(personalRecords(sessions, "squat")).toHaveLength(1);
   });
@@ -101,8 +107,12 @@ describe("story 7 personal records", () => {
   });
 
   it("rejects a session date that is not a real ISO date", () => {
-    expect(() => personalRecords([squat("12/01/2026", 100, 5)], "squat")).toThrow(RangeError);
-    expect(() => personalRecords([squat("2026-02-30", 100, 5)], "squat")).toThrow(RangeError);
+    expect(() =>
+      personalRecords([squat("12/01/2026", 100, 5)], "squat"),
+    ).toThrow(RangeError);
+    expect(() =>
+      personalRecords([squat("2026-02-30", 100, 5)], "squat"),
+    ).toThrow(RangeError);
   });
 
   it("rejects an empty exercise name", () => {

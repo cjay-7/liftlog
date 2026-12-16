@@ -76,9 +76,18 @@ describe("story 6 weekly summary", () => {
 
   it("works across a month and year boundary", () => {
     const newYear: Session[] = [
-      { date: "2026-12-28", sets: [{ exercise: "squat", weightKg: 100, reps: 1 }] },
-      { date: "2027-01-03", sets: [{ exercise: "squat", weightKg: 100, reps: 1 }] },
-      { date: "2027-01-04", sets: [{ exercise: "squat", weightKg: 100, reps: 1 }] },
+      {
+        date: "2026-12-28",
+        sets: [{ exercise: "squat", weightKg: 100, reps: 1 }],
+      },
+      {
+        date: "2027-01-03",
+        sets: [{ exercise: "squat", weightKg: 100, reps: 1 }],
+      },
+      {
+        date: "2027-01-04",
+        sets: [{ exercise: "squat", weightKg: 100, reps: 1 }],
+      },
     ];
     expect(weeklySummary(newYear, "2026-12-28").sessions).toBe(2);
   });

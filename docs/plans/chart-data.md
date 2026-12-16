@@ -10,11 +10,11 @@ Explore found no existing code yet, so this plan sets the shape other features r
 
 ## Files
 
-| File | Change |
-| --- | --- |
-| `src/lib/domain/types.ts` | New. Shared types. |
+| File                           | Change                                |
+| ------------------------------ | ------------------------------------- |
+| `src/lib/domain/types.ts`      | New. Shared types.                    |
 | `src/lib/domain/chart-data.ts` | New. `chartData(sessions, exercise)`. |
-| `tests/chart-data.test.ts` | New. |
+| `tests/chart-data.test.ts`     | New.                                  |
 
 ## Order
 

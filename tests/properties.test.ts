@@ -33,7 +33,9 @@ const session: fc.Arbitrary<Session> = fc.record(
 const sessions = fc.array(session, { maxLength: 25 });
 
 /** True when no value is smaller than the one before it. */
-function isNonDecreasing<T extends string | number>(values: readonly T[]): boolean {
+function isNonDecreasing<T extends string | number>(
+  values: readonly T[],
+): boolean {
   return values.every((value, i) => {
     const previous = values[i - 1];
     return previous === undefined || previous <= value;
@@ -42,15 +44,13 @@ function isNonDecreasing<T extends string | number>(values: readonly T[]): boole
 
 describe("properties of the domain code", () => {
   it("isStalled is false whenever there are no more sessions than the window", () => {
-    const windowAndSessions = fc
-      .integer({ min: 1, max: 8 })
-      .chain((window) =>
-        fc.record({
-          window: fc.constant(window),
-          sessions: fc.array(session, { maxLength: window }),
-          exercise: fc.constantFrom(...EXERCISES),
-        }),
-      );
+    const windowAndSessions = fc.integer({ min: 1, max: 8 }).chain((window) =>
+      fc.record({
+        window: fc.constant(window),
+        sessions: fc.array(session, { maxLength: window }),
+        exercise: fc.constantFrom(...EXERCISES),
+      }),
+    );
 
     fc.assert(
       fc.property(windowAndSessions, ({ window, sessions, exercise }) => {
@@ -62,7 +62,9 @@ describe("properties of the domain code", () => {
   it("chartData always returns points sorted oldest first", () => {
     fc.assert(
       fc.property(sessions, fc.constantFrom(...EXERCISES), (list, exercise) => {
-        return isNonDecreasing(chartData(list, exercise).map((point) => point.date));
+        return isNonDecreasing(
+          chartData(list, exercise).map((point) => point.date),
+        );
       }),
     );
   });

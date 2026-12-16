@@ -14,7 +14,9 @@ function assertIsoDate(value: string): void {
     Number.isNaN(date.getTime()) ||
     date.toISOString().slice(0, 10) !== value
   ) {
-    throw new RangeError(`Expected a real ISO date like 2026-12-01, got "${value}"`);
+    throw new RangeError(
+      `Expected a real ISO date like 2026-12-01, got "${value}"`,
+    );
   }
 }
 
@@ -43,7 +45,11 @@ export function personalRecords(
     const top = topSetOf(session, exercise);
     if (top === null || (best !== null && !beats(top, best))) continue;
     best = top;
-    records.push({ date: session.date, weightKg: top.weightKg, reps: top.reps });
+    records.push({
+      date: session.date,
+      weightKg: top.weightKg,
+      reps: top.reps,
+    });
   }
   return records;
 }
