@@ -1,0 +1,19 @@
+Ignoring 6 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["~/liftlog"].hasTrustDialogAccepted: true in ~/.claude.json.
+Permission deny rule (.claude/settings.json): Bash(npx vitest:*--config*) has a :* that is not at the end, so it is matched as a * wildcard (the : is literal), not as the trailing :* prefix syntax. It already matches as a * wildcard; moving :* to the end would make it a literal prefix and change which commands match.
+I reviewed PR 2 with C.L.E.A.R. and posted the comment: https://github.com/cjay-7/liftlog/pull/2#issuecomment-7757715369. The verdict is **changes needed**. The arithmetic and test structure are sound, but the definition-of-done evidence is incomplete.
+
+I read the PR body, the diff, the commit list and the run output. I did not check out the branch or run the tests. I couldn't open the per-commit file lists, so the "test before code" check rests on commit headlines and timestamps.
+
+- **Logic:**
+  - **Future deload throws:** `deload.ts:51-53` throws a `RangeError` when the deload date is after `today`. For example, `deloadSuggestion([deload("2026-12-20")], "2026-12-15")` throws, so a planned deload would crash the weekly summary. A test locks this behavior in, so the author should confirm it is intended.
+  - **Bad date anywhere throws:** `deload.ts:41` parses every session, so one malformed date anywhere fails the whole call. `stalls.ts` and `personal-records.ts` only compare ISO date strings, so the domain functions now disagree on bad data.
+  - **Stack-overflow nit:** `Math.max(...)` and `Math.min(...)` on a huge array can overflow the stack. This is unlikely for one lifter.
+- **Evidence:**
+  - **Commit order:** it is test, then feat, then refactor.
+  - **Test count:** the other test files on main hold 50 tests and the PR adds 14, which matches the 64 in the description.
+  - **Missing checks:** the PR reports no lint, format or coverage results, and the PR has no CI checks.
+- **Context:** the PR links no issue or story.
+- **Risk:** there is no security exposure, since it is a pure function. The `security-reviewer` sub-agent isn't mentioned.
+- **Disclosure:** the block is present. The human-review line only says the assumptions were read, not that the code was.
+
+The comment lists four fixes: report lint, format and coverage; link the story; decide the two throw behaviors and add a test; and note the security-reviewer pass with a clearer human-review line. I did not merge anything.
