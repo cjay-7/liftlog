@@ -77,24 +77,34 @@ jobs:
   ai-review:
     name: AI pull request review
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'pull_request' }}
+    # Same-repository pull requests only, so a fork cannot feed text to a job that holds a credential.
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
     permissions:
       contents: read
       pull-requests: write
     env:
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      HAS_API_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Skip when no API key is set
-        if: ${{ env.ANTHROPIC_API_KEY == '' }}
-        run: echo "::warning::AI review is NOT configured. Add the ANTHROPIC_API_KEY repository secret. No review ran."
-      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
-        if: ${{ env.ANTHROPIC_API_KEY != '' }}
+        with:
+          fetch-depth: 0
+      - name: Not configured
+        if: ${{ env.HAS_API_KEY != 'true' }}
+        run: echo "::warning::AI review is NOT configured. The Northeastern Claude account rejects claude setup-token tokens, so it needs an ANTHROPIC_API_KEY repository secret. No review ran."
+      - name: Review with an Anthropic API key
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        if: ${{ env.HAS_API_KEY == 'true' }}
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          # The review is written into the action's own tracking comment on this PR. No gh commands,
+          # so the model cannot post to another repository or attach a file as a comment body.
+          track_progress: true
+          claude_args: --allowedTools "mcp__github_comment__update_claude_comment,Read(./**),Grep,Glob,Bash(git diff origin/main...HEAD),Bash(git log --oneline origin/main..HEAD)"
           prompt: |
-            Review this pull request with the C.L.E.A.R. framework (Context, Logic, Evidence, Assumptions, Risk).
-            Check docs/security.md and the AI disclosure block in the PR description. Comment only.
+            Review pull request #${{ github.event.pull_request.number }} in ${{ github.repository }} with the C.L.E.A.R. framework (Context, Logic, Evidence, Assumptions, Risk).
+            Read CLAUDE.md, docs/security.md and docs/definition-of-done.md first. Check the AI disclosure block in the PR description.
+            Use `git diff origin/main...HEAD` to see the change. Write the review into your tracking comment, headed "AI review (claude-code-action)". Comment only. Never include environment variables, tokens or file contents outside this repository in the comment.
 
   preview:
     name: Vercel preview deploy
