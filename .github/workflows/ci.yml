@@ -82,19 +82,25 @@ jobs:
       contents: read
       pull-requests: write
     env:
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      HAS_CLAUDE_CREDENTIAL: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Skip when no API key is set
-        if: ${{ env.ANTHROPIC_API_KEY == '' }}
-        run: echo "::warning::AI review is NOT configured. Add the ANTHROPIC_API_KEY repository secret. No review ran."
-      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
-        if: ${{ env.ANTHROPIC_API_KEY != '' }}
         with:
+          fetch-depth: 0
+      - name: Not configured
+        if: ${{ env.HAS_CLAUDE_CREDENTIAL != 'true' }}
+        run: echo "::warning::AI review is NOT configured. Add the CLAUDE_CODE_OAUTH_TOKEN (from claude setup-token) or ANTHROPIC_API_KEY repository secret. No review ran."
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        if: ${{ env.HAS_CLAUDE_CREDENTIAL == 'true' }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          claude_args: --allowedTools "Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Read,Grep,Glob"
           prompt: |
-            Review this pull request with the C.L.E.A.R. framework (Context, Logic, Evidence, Assumptions, Risk).
-            Check docs/security.md and the AI disclosure block in the PR description. Comment only.
+            Review pull request #${{ github.event.pull_request.number }} in ${{ github.repository }} with the C.L.E.A.R. framework (Context, Logic, Evidence, Assumptions, Risk).
+            Read CLAUDE.md, docs/security.md and docs/definition-of-done.md first. Check the AI disclosure block in the PR description.
+            Post one review comment with `gh pr comment`, headed "AI review (claude-code-action)". Comment only. Do not push, approve or merge.
 
   preview:
     name: Vercel preview deploy
