@@ -58,24 +58,36 @@ jobs:
   e2e:
     name: End to end (Playwright)
     runs-on: ubuntu-latest
-    # Runs once the app exists and has a Playwright config.
-    if: ${{ hashFiles('playwright.config.ts') != '' }}
     needs: [lint, typecheck, test]
     steps:
       - uses: actions/checkout@v4
+      # Runs once the app exists and has a Playwright config.
+      - name: Skip until the app has a Playwright config
+        if: ${{ hashFiles('playwright.config.ts') == '' }}
+        run: echo "No playwright.config.ts yet, so there is nothing to run."
       - uses: actions/setup-node@v4
+        if: ${{ hashFiles('playwright.config.ts') != '' }}
         with: { node-version: 24, cache: npm }
       - run: npm ci
+        if: ${{ hashFiles('playwright.config.ts') != '' }}
       - run: npx playwright install --with-deps chromium
+        if: ${{ hashFiles('playwright.config.ts') != '' }}
       - run: npx playwright test
+        if: ${{ hashFiles('playwright.config.ts') != '' }}
 
   ai-review:
     name: AI pull request review
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'pull_request' && secrets.ANTHROPIC_API_KEY != '' }}
+    if: ${{ github.event_name == 'pull_request' }}
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
       - uses: actions/checkout@v4
+      - name: Skip when no API key is set
+        if: ${{ env.ANTHROPIC_API_KEY == '' }}
+        run: echo "ANTHROPIC_API_KEY is not set, so the AI review is skipped."
       - uses: anthropics/claude-code-action@v1
+        if: ${{ env.ANTHROPIC_API_KEY != '' }}
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           prompt: |
@@ -85,18 +97,29 @@ jobs:
   preview:
     name: Vercel preview deploy
     runs-on: ubuntu-latest
-    # Runs once the app is connected to Vercel.
-    if: ${{ github.event_name == 'pull_request' && hashFiles('vercel.json') != '' }}
+    if: ${{ github.event_name == 'pull_request' }}
     needs: [lint, typecheck, test]
     steps:
       - uses: actions/checkout@v4
-      - run: echo "Vercel creates the preview through its GitHub integration."
+      - name: Preview
+        run: |
+          if [ -f vercel.json ]; then
+            echo "Vercel creates the preview through its GitHub integration."
+          else
+            echo "No vercel.json yet, so there is no app to preview."
+          fi
 
   deploy:
     name: Production deploy
     runs-on: ubuntu-latest
-    if: ${{ github.ref == 'refs/heads/main' && hashFiles('vercel.json') != '' }}
+    if: ${{ github.ref == 'refs/heads/main' }}
     needs: [lint, typecheck, test, security]
     steps:
       - uses: actions/checkout@v4
-      - run: echo "Vercel deploys main to production through its GitHub integration."
+      - name: Deploy
+        run: |
+          if [ -f vercel.json ]; then
+            echo "Vercel deploys main to production through its GitHub integration."
+          else
+            echo "No vercel.json yet, so there is no app to deploy."
+          fi
