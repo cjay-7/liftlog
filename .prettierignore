@@ -4,3 +4,7 @@ package-lock.json
 docs/hw5/*.txt
 docs/init-output.md
 .remember
+.next
+next-env.d.ts
+test-results
+playwright-report

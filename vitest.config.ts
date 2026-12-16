@@ -6,15 +6,11 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   test: {
+    include: ["tests/**/*.test.ts"],
     coverage: {
       provider: "v8",
       include: ["src/lib/domain/**/*.ts"],
-      thresholds: {
-        lines: 70,
-        branches: 70,
-        functions: 70,
-        statements: 70,
-      },
+      thresholds: { lines: 70, branches: 70, functions: 70, statements: 70 },
     },
   },
 });
