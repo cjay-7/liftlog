@@ -5,6 +5,7 @@ This file gives Claude Code guidance for this repository.
 @docs/architecture.md
 @docs/testing.md
 @docs/security.md
+@docs/definition-of-done.md
 
 # LiftLog
 
@@ -34,6 +35,14 @@ Only `src/lib/domain` and `tests/` exist today. The API, UI and database describ
 - Commits are Conventional Commits, one logical change each, for example `feat(stalls): flag a stalled lift`.
 - Plans for bigger work go in `docs/plans/` so they survive a `/clear`.
 - Permissions are in `.claude/settings.json`. Do not widen an allow rule to a `:*` prefix for commands that can print files, such as `git diff` or `git log`.
+
+## Claude Code setup in this repo
+
+- Skills: `/add-feature` builds a domain function test first (v1 and v2 in `docs/hw5/`), and `/review-pr` reviews a PR as a second agent with C.L.E.A.R.
+- Hooks in `.claude/settings.json`: a PreToolUse guard for `.env` and the lockfile, a PostToolUse typecheck after TypeScript edits, and a Stop hook that blocks finishing while tests fail.
+- Sub-agent: `.claude/agents/security-reviewer.md` reads a diff for security problems.
+- MCP: `.mcp.json` connects context7 for current library docs.
+- Every PR uses the template in `.github/pull_request_template.md`, including the AI disclosure block.
 
 ## Workflow for every issue
 
