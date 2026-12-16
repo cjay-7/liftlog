@@ -9,7 +9,7 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     coverage: {
       provider: "v8",
-      include: ["src/lib/domain/**/*.ts"],
+      include: ["src/lib/**/*.ts", "src/app/api/**/*.ts"],
       thresholds: { lines: 70, branches: 70, functions: 70, statements: 70 },
     },
   },

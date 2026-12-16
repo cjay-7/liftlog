@@ -186,7 +186,7 @@ describe("story 4 and 6 sessions on the same day", () => {
     expect(deloadSuggestion(sessions, "2026-12-15").weeks).toBe(1);
   });
 
-  it("counts a same-day deload that is also the only session", () => {
+  it("treats the only training date, with a deload and a normal session, as a deload", () => {
     const sessions = [deload("2026-11-03"), normal("2026-11-03")];
     expect(deloadSuggestion(sessions, "2026-12-15")).toEqual({
       weeks: 6,

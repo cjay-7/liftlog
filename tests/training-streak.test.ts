@@ -61,7 +61,7 @@ describe("story 6 training streak", () => {
     expect(trainingStreak(sessions, "2026-12-07")).toBe(1);
   });
 
-  it("does not count deload sessions toward the 2 needed", () => {
+  it("skips a week that contains a deload instead of counting it", () => {
     const sessions = [
       session("2026-11-30"),
       session("2026-12-02", true),
