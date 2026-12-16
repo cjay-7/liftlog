@@ -1,0 +1,53 @@
+# LiftLog
+
+A training log for people who lift on a fixed split. Lifters log sets, see progress per lift, and get flagged when a lift stalls. An invited coach can view and comment. Claude drafts a weekly summary and suggests the next session, and the lifter approves every change.
+
+This repository is a Project 3 for the course CS6983, built solo with Claude Code. **Status:** the domain logic, tests, Claude Code setup and CI are done. The web app (Next.js, Supabase, Vercel) is not built yet. See [Status](#status).
+
+## What exists today
+
+Pure TypeScript functions in `src/lib/domain`, each built test first:
+
+| Function          | What it does                                                              |
+| ----------------- | ------------------------------------------------------------------------- |
+| `isStalled`       | Flags a lift with no new best in the last 3 sessions, leaving deloads out |
+| `chartData`       | One point per session for a lift: top weight, reps and volume             |
+| `weeklySummary`   | Sessions, sets and volume for a Monday-to-Sunday week                     |
+| `personalRecords` | Each session that set a new personal record                               |
+| `volumeTrend`     | This week's volume against last week's, as a percent change               |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Lifter[Lifter browser] --> Web[Next.js app on Vercel]
+  Coach[Coach browser] --> Web
+  Web --> Domain[Domain logic: src/lib/domain]
+  Web --> DB[(Supabase Postgres + row level security)]
+  Web --> Agent[Claude Agent SDK: weekly summary]
+  Agent -->|proposes only| Queue[Suggestion queue]
+  Queue -->|lifter approves| DB
+  Agent --> Log[Audit log of what AI read and what was decided]
+```
+
+The solid parts today are the domain box and its tests. The rest is the target design in [docs/architecture.md](docs/architecture.md).
+
+## Run it
+
+```bash
+npm ci
+npm test               # unit and property tests
+npm run test:coverage  # coverage with a 70% threshold
+npm run typecheck
+npm run lint
+```
+
+## Claude Code setup
+
+See [CLAUDE.md](CLAUDE.md). It imports the architecture, testing, security and definition-of-done docs. The repo has two skills (`/add-feature`, `/review-pr`), three hooks, a `security-reviewer` sub-agent, a context7 MCP server in `.mcp.json`, and a CI pipeline in `.github/workflows/ci.yml`. The Homework 4 and 5 evidence is in [docs/session-log.md](docs/session-log.md) and `docs/hw5/`.
+
+## Status
+
+Done: domain logic with test-first history, 70%+ coverage, property-based tests, skills, hooks, sub-agent, MCP, lint, format, typecheck, secrets scanning and CI.
+
+Not done: the Next.js app, authentication, the database, the Playwright end to end test, the Vercel deployment, the AI summary feature, the blog post and the demo video. The CI jobs for Playwright, preview and production deploy turn on when those files exist.

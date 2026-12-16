@@ -27,9 +27,7 @@
       "Bash(git add --force:*)",
       "Bash(npx vitest:*--config*)",
       "Edit(./.env*)",
-      "Write(./.env*)",
       "Edit(./package-lock.json)",
-      "Write(./package-lock.json)",
       "Bash(cat .env*)",
       "Bash(echo * > .env*)"
     ]
