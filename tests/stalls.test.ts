@@ -74,3 +74,17 @@ describe("story 4 flag a stalled lift", () => {
     expect(isStalled(sessions, "bench")).toBe(false);
   });
 });
+
+describe("story 4 stall window must be a positive whole number", () => {
+  const sessions = [squat("2026-12-01", 100, 5)];
+  it.each([0, -1, 1.5, Number.NaN])(
+    "throws a RangeError for window %s",
+    (w) => {
+      expect(() => isStalled(sessions, "squat", w)).toThrow(RangeError);
+    },
+  );
+
+  it("does not flag a single session with a window of 1", () => {
+    expect(isStalled(sessions, "squat", 1)).toBe(false);
+  });
+});
