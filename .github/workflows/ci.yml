@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  lint:
+    name: Lint and format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx tsc --noEmit
+
+  test:
+    name: Unit and property tests with coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run test:coverage
+
+  security:
+    name: Security (npm audit and secrets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  e2e:
+    name: End to end (Playwright)
+    runs-on: ubuntu-latest
+    # Runs once the app exists and has a Playwright config.
+    if: ${{ hashFiles('playwright.config.ts') != '' }}
+    needs: [lint, typecheck, test]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+
+  ai-review:
+    name: AI pull request review
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'pull_request' && secrets.ANTHROPIC_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Review this pull request with the C.L.E.A.R. framework (Context, Logic, Evidence, Assumptions, Risk).
+            Check docs/security.md and the AI disclosure block in the PR description. Comment only.
+
+  preview:
+    name: Vercel preview deploy
+    runs-on: ubuntu-latest
+    # Runs once the app is connected to Vercel.
+    if: ${{ github.event_name == 'pull_request' && hashFiles('vercel.json') != '' }}
+    needs: [lint, typecheck, test]
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Vercel creates the preview through its GitHub integration."
+
+  deploy:
+    name: Production deploy
+    runs-on: ubuntu-latest
+    if: ${{ github.ref == 'refs/heads/main' && hashFiles('vercel.json') != '' }}
+    needs: [lint, typecheck, test, security]
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Vercel deploys main to production through its GitHub integration."

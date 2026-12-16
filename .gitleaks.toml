@@ -1,0 +1,3 @@
+title = "LiftLog gitleaks config"
+[extend]
+useDefault = true
