@@ -1,3 +1,5 @@
+NOTE: This is the output of the FIRST run, before the C.L.E.A.R. review. The behavior it describes was changed by the review fixes. See the PR description for the current decisions.
+
 Ignoring 6 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["~/liftlog"].hasTrustDialogAccepted: true in ~/.claude.json.
 Permission deny rule (.claude/settings.json): Bash(npx vitest:*--config*) has a :* that is not at the end, so it is matched as a * wildcard (the : is literal), not as the trailing :* prefix syntax. It already matches as a * wildcard; moving :* to the end would make it a literal prefix and change which commands match.
 Permission deny rule (.claude/settings.json): Write(./.env*) is not matched by file permission checks — only Edit(path) rules are. Use Edit(./.env*) instead (Edit rules cover all file-editing tools).
